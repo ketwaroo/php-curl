@@ -21,14 +21,15 @@ class Curl {
     protected $url         = NULL;
     protected $httpHeaders = [];
 
-    public function __construct($url, Option $options = null) {
+    public function __construct($url, ?Option $options = null) {
         $this->setOptions($options)
             ->setUrl($url);
     }
 
     public function __destruct() {
         if (!empty($this->connection)) {
-            curl_close($this->connection);
+            // apparently deprecated in PHP8.5
+            // curl_close($this->connection);
         }
     }
 
@@ -80,7 +81,7 @@ class Curl {
      * @param Option $options
      * @return \Ketwaroo\Curl
      */
-    public function setOptions(Option $options = NULL) {
+    public function setOptions(?Option $options = NULL) {
         if (is_null($options)) {
             $options = new Option();
         }
@@ -168,7 +169,7 @@ class Curl {
      * 
      * @param array $params
      * @param array|string $body
-     * @return Curl\Response
+     * @return int
      */
     public function httpDownloadFile(string $destination, array $params = [], $body = '', $method = 'GET') {
         return file_put_contents($destination, $this->httpRequest($method, $params, $body)->getBody());
